@@ -1,384 +1,306 @@
 
+# AKLM — Adaptive Knowledge Lifecycle Management
 
+**An intelligent knowledge lifecycle management framework for maintaining up-to-date Retrieval-Augmented Generation (RAG) systems through content change detection, stale knowledge identification and selective vector database updates.**
 
+🔗 **Live Demonstration:** https://adcetportal.vercel.app
 
-AKLM --- Adaptive Knowledge Lifecycle Management
-A research prototype for keeping Retrieval-Augmented Generation (RAG)
-knowledge bases up to date as source websites change.
+📂 **Research Repository:** https://github.com/GayatriSutar2004/aklm-prototype-
 
-AKLM is designed to detect meaningful content changes, distinguish them
-from presentation-only changes, identify stale knowledge chunks, and
-selectively update the affected parts of a vector index instead of
-rebuilding the entire knowledge base after every website update.
+🌐 **Frontend Repository:** https://github.com/GayatriSutar2004/adcetportal
 
-Live demonstration: https://adcetportal.vercel.app\
-Frontend and deployed AI API:
-https://github.com/GayatriSutar2004/adcetportal\
-Research repository:
-https://github.com/GayatriSutar2004/aklm-prototype-
+---
 
-Contents
-Overview
-Problem statement
-Proposed solution
-Project objectives
-System architecture
-Knowledge lifecycle workflow
-Research dataset
-Machine-learning components
-Retrieval and answer generation
-Technology stack
-Repository structure
-Prerequisites
-Installation
-Environment configuration
-Running the pipeline
-Running the local API
-Evaluation
-Live ADCET demonstration
-API integration
-Reproducibility and outputs
-Security and responsible use
-Limitations and scope
-Future improvements
-Related repository
-Contributing
-License
-Overview
-Traditional Retrieval-Augmented Generation systems commonly rely on a
-vector index created from a snapshot of source documents. When the
-source website changes, the index can become outdated. A straightforward
-refresh strategy is to crawl and embed all content again. That can waste
-processing time and resources when only a small portion of the website
-has changed.
+## 📌 Overview
 
-Adaptive Knowledge Lifecycle Management (AKLM) explores a more
-selective approach.
+Adaptive Knowledge Lifecycle Management (AKLM) is a research-oriented framework designed to address one of the major challenges in Retrieval-Augmented Generation systems: maintaining the accuracy and freshness of stored knowledge as source websites continuously evolve.
 
-The system builds a lifecycle around website knowledge:
+Traditional RAG systems commonly depend on static knowledge bases. When source documents or websites change, their vector indexes may become outdated.
 
-Crawl a website and extract its content.
-Split extracted text into manageable chunks.
-Track content using hashes and lifecycle metadata.
-Detect which pages or chunks have materially changed.
-decide whether stored embeddings need refreshing.
-Replace stale chunks and remove obsolete entries.
-Retrieve relevant current knowledge for user questions.
-Generate answers grounded in retrieved source content.
-Evaluate retrieval and update behaviour against benchmark data.
-The project uses the ADCET college portal as a real-world demonstration
-target and also includes a larger synthetic benchmark for lifecycle
-experiments.
+Rebuilding the entire knowledge base after every modification can introduce unnecessary computational overhead, especially when only a small portion of the original content has changed.
 
-Problem statement
-A RAG assistant is only as useful as the knowledge available to its
-retriever. If a source website changes but its vector index does not,
-the assistant may retrieve old information or fail to find newly
-published information.
+AKLM explores an adaptive approach that identifies meaningful content changes, detects stale knowledge chunks and selectively updates affected vector records while preserving unchanged information.
 
-A full rebuild can be unnecessarily expensive when:
+The framework combines:
 
-Only a few pages have changed.
-A page has been redesigned without changing its meaning.
-Some chunks are new, while most existing chunks remain valid.
-Old chunks need to be removed without disturbing unrelated
-knowledge.
-AKLM investigates how to maintain the knowledge index as a continuously
-managed resource rather than a one-time embedding output.
+- Website crawling and content extraction.
+- Intelligent text chunking.
+- Semantic vector embeddings.
+- Vector database storage and retrieval.
+- Content change detection.
+- Stale knowledge identification.
+- Machine-learning-based lifecycle decisions.
+- Selective chunk replacement.
+- Retrieval evaluation and benchmarking.
 
-Proposed solution
-AKLM combines content extraction, chunking, embeddings, vector
-retrieval, change detection, selective replacement, and evaluation.
+The framework is demonstrated using the ADCET college portal, connecting the research workflow with a practical AI-powered question-answering application.
 
-Its central design principle is:
+## 🎯 Problem Statement
 
-Update the knowledge that changed; preserve the knowledge that did
-not.
+Conventional RAG architectures often treat knowledge ingestion as a one-time process or periodically rebuild their entire vector index.
 
-The research pipeline uses Python components and a Qdrant vector index.
-Trained machine-learning components support retrieval decisions and
-stale-content lifecycle decisions.
+This creates several challenges:
 
-The deployed ADCET chatbot is a lightweight companion implementation. It
-uses a precomputed vector snapshot and a serverless Node.js API,
-avoiding the need to run the full research pipeline for every visitor
-request.
+1. **Knowledge Staleness:** Updated website information may not be reflected in the vector database.
+2. **Unnecessary Reprocessing:** Unchanged documents may be embedded repeatedly.
+3. **Computational Overhead:** Full re-indexing can consume additional processing time and API resources.
+4. **Content Version Conflicts:** Old and updated information may coexist in the knowledge base.
+5. **Retrieval Inconsistency:** Outdated chunks can negatively affect answer accuracy.
 
-Project objectives
-Build a repeatable website-to-knowledge ingestion pipeline.
-Represent website content as traceable chunks with source metadata.
-Detect content changes using page and chunk-level lifecycle
-information.
-Distinguish meaningful content changes from presentation-only
-changes where the available signals permit.
-Identify stale or obsolete chunks.
-Selectively refresh affected vector records.
-Retrieve relevant website information for natural-language
-questions.
-Generate answers grounded in retrieved content.
-Evaluate retrieval quality and lifecycle behaviour using
-reproducible datasets and reports.
-System architecture
-The project has two related but distinct execution paths.
+AKLM investigates a more efficient knowledge maintenance strategy by introducing content-aware lifecycle management.
 
-A. Research and lifecycle pipeline
-Website
-   |
-   v
-Firecrawl extraction
-   |
-   v
-Cleaned page content
-   |
-   v
-Text chunking
-   |
-   v
-Chunk metadata and hashes
-   |
-   v
-Embedding generation
-   |
-   v
-Qdrant vector index
-   |
-   +------------------------------+
-   |                              |
-   v                              v
-Retrieval and evaluation      Change detection
+## 💡 Proposed Solution
+
+AKLM introduces an adaptive workflow that monitors changes in source knowledge and determines which portions of the vector index require updates.
+
+Instead of rebuilding the complete knowledge base, the framework aims to:
+
+- Detect modified website content.
+- Identify newly introduced information.
+- Identify outdated or removed content.
+- Compare page and chunk-level information.
+- Determine which existing embeddings can be retained.
+- Selectively replace affected vector records.
+- Maintain traceability through source and lifecycle metadata.
+
+**Core Principle:**
+
+> Update only what has changed. Preserve what remains relevant.
+
+## 🎯 Project Objectives
+
+- Develop a website-to-knowledge ingestion pipeline.
+- Extract and preprocess website content.
+- Generate meaningful text chunks.
+- Create semantic embeddings.
+- Maintain a searchable vector database.
+- Detect content modifications using hashes and lifecycle metadata.
+- Identify stale knowledge chunks.
+- Support selective vector index updates.
+- Integrate machine-learning-based lifecycle decisions.
+- Evaluate retrieval quality and update behaviour.
+- Demonstrate the framework through an AI-powered college information assistant.
+
+## 🏗️ System Architecture
+
+```text
+                 SOURCE WEBSITE
+                       |
+                       v
+                Website Crawling
+                    Firecrawl
+                       |
+                       v
+                Content Extraction
+                       |
+                       v
+                 Text Processing
+                       |
+                       v
+                  Chunking
+                       |
+                       v
+                Embedding Generation
+              Sentence Transformers
+                       |
+                       v
+                 Vector Database
+                     Qdrant
+                       |
+             +---------+----------+
+             |                    |
+             v                    v
+       Semantic Retrieval    Change Detection
                                   |
                                   v
-                         Stale-chunk decisions
+                          Stale Content Analysis
                                   |
                                   v
-                         Selective replacement
+                         ML-Based Decisions
                                   |
                                   v
-                         Updated vector index
-B. Deployed ADCET question-answering path
-Visitor asks a question
-        |
-        v
-POST /api/ask
-        |
-        v
-Vercel serverless Node.js function
-        |
-        +--> Read precomputed api/vectors.json
-        |
-        +--> Gemini query embedding
-        |
-        +--> Cosine similarity ranking
-        |
-        +--> Select top 5 chunks
-        |
-        +--> Gemini grounded answer generation
-        |
-        v
-Answer and source metadata
-Important distinction: The deployed /api/ask endpoint uses the
-precomputed api/vectors.json snapshot in the frontend repository. The
-Python/Qdrant lifecycle pipeline in this repository is used for
-research, preparation, model training, and evaluation; it is not
-executed from scratch for every live chat request.
+                         Selective Replacement
+                                  |
+                                  v
+                         Updated Vector Index
+                                  |
+                                  v
+                         Retrieval Evaluation
+```
 
-Knowledge lifecycle workflow
-1. Crawl
-The source website is crawled to extract page content. Firecrawl is used
-by the crawler scripts to turn web pages into text/Markdown suitable for
-downstream processing.
+## 🔄 Knowledge Lifecycle Workflow
 
-Relevant scripts include:
+### 1. Website Crawling
 
-testFirecrawl.py
-testCrawler.py
-testAllPages.py
-2. Chunk
-Extracted page content is divided into smaller text segments. The
-repository uses LangChain's RecursiveCharacterTextSplitter in the
-chunking workflow.
+The framework uses Firecrawl to extract website content and convert web pages into structured text suitable for downstream processing.
 
-The repository guide documents a chunk size of 1,000 characters and an
-overlap of 200 characters for that workflow.
+The crawler workflow supports extracting information from multiple website pages.
 
-Output: chunks.json and related chunk metadata.
+### 2. Content Preprocessing
 
-3. Embed
-Text chunks are converted into dense vector representations using the
-configured Sentence Transformers model (BAAI/bge-small-en-v1.5) in the
-research pipeline.
+Extracted content is cleaned and prepared for chunking and embedding generation.
 
-Embeddings allow semantically related questions and content to be
-compared in vector space.
+The objective is to reduce irrelevant formatting information while preserving meaningful content.
 
-4. Store
-The research pipeline stores vectors and metadata in Qdrant, using the
-aklm_knowledge collection in local embedded mode by default.
+### 3. Intelligent Chunking
 
-5. Retrieve
-A question is embedded using the research retrieval workflow, and the
-vector index is searched for relevant chunks. The retrieval and
-evaluation scripts support top-K retrieval and quality measurement.
+The framework uses LangChain's `RecursiveCharacterTextSplitter` to divide documents into manageable chunks.
 
-6. Detect changes
-The lifecycle workflow uses versioned content and metadata such as page
-hashes and chunk-level differences to determine what has changed.
+The documented baseline configuration includes:
 
-A presentation-only update should not automatically require all
-knowledge embeddings to be regenerated. The system aims to base refresh
-decisions on changes to the underlying content.
+- Chunk size: 1,000 characters.
+- Chunk overlap: 200 characters.
 
-7. Selectively replace
-The replacement workflow applies the update plan to the vector index:
+Chunk metadata maintains relationships with source pages and content versions.
 
-Upsert refreshed chunks.
-Remove obsolete chunks.
-Preserve unaffected chunks.
-This is the key lifecycle concept explored by AKLM.
+### 4. Embedding Generation
 
-8. Evaluate
-Retrieval and lifecycle behaviour are evaluated using the repository's
-benchmark data and evaluation scripts. The project includes retrieval
-metrics such as Recall and MRR, along with lifecycle audit information.
+The research pipeline uses Sentence Transformers with:
 
-Research dataset
-The repository's README documents the following benchmark scale:
+`BAAI/bge-small-en-v1.5`
 
-Dataset component Documented quantity
+Each chunk is converted into a dense vector representation for semantic retrieval.
 
-Gold question-answer pairs 5,200
-Stale-change cases 2,000
-Conflict cases 200
-Transformed chunks 36,000
-Simulated websites 200
-Lifecycle audit checks 62
+### 5. Vector Database Storage
 
-The dataset includes versioned website content and lifecycle metadata
-such as page hashes, chunk differences, and selective replacement plans.
+Qdrant is used to store embeddings and associated metadata.
 
-The repository documentation reports an audit result of PASS (62/62
-checks) for the benchmark.
+The research workflow uses the collection:
 
-These are the project's documented benchmark figures, not a claim that
-every possible real-world website has been tested.
+`aklm_knowledge`
 
-Machine-learning components
-The repository includes scripts for training and saving models used in
-the lifecycle and retrieval workflow.
+The index supports similarity-based retrieval and selective updates.
 
-Component Training script Documented model artifact
+### 6. Content Change Detection
 
-Retrieval-gating train_retrieval_model.py models/aklm_retrieval_model.joblib
-classifier
+The lifecycle workflow tracks website content changes using metadata such as:
 
-Stale-content detection train_aklm_model.py models/aklm_stale_detection_model.joblib
+- Page hashes.
+- Chunk hashes.
+- Content versions.
+- Chunk-level differences.
+- Source metadata.
 
-Chunk replacement train_aklm_model.py models/aklm_chunk_replacement_model.joblib
-decision
-The models support decisions about whether retrieval is needed and how
-the knowledge lifecycle should respond to content changes.
+This helps distinguish changed content from content that can remain in the existing knowledge base.
 
-Model scores should be interpreted in the context of the benchmark and
-its data-generation assumptions. Synthetic benchmark performance does
-not, by itself, establish equivalent performance on every production
-website.
+### 7. Stale Knowledge Identification
 
-Retrieval and answer generation
-The project contains separate research and deployed answer paths.
+Machine-learning-based lifecycle components support the identification of stale content and decisions about which chunks require replacement.
 
-Research retrieval and generation
-The Python workflow includes:
+### 8. Selective Vector Updates
 
-Sentence Transformer embeddings.
-Qdrant vector storage and similarity retrieval.
-Context construction from retrieved chunks.
-Gemini-based grounded answer generation.
-Source metadata in the answer workflow.
-Relevant scripts include retrieve.py, generate_answer.py, and
-api.py.
+Instead of rebuilding the entire database, the replacement workflow supports:
 
-Deployed ADCET assistant
-The live assistant is implemented in the companion frontend repository
-as a Vercel serverless function.
+- Updating modified chunks.
+- Inserting newly created chunks.
+- Removing obsolete chunks.
+- Preserving unaffected records.
 
-It:
+### 9. Retrieval and Evaluation
 
-Reads the precomputed api/vectors.json file.
-Embeds the visitor's question using Gemini's gemini-embedding-001.
-Computes cosine similarity against the stored vectors.
-Selects the top five chunks.
-Sends the question and retrieved context to Gemini for answer
-generation.
-Returns an answer with source chunk IDs, URLs, and scores.
-The deployed function is intentionally lightweight and does not load the
-research Qdrant database or sklearn model files on each request.
+The updated knowledge base is evaluated using retrieval metrics and lifecycle audit checks.
 
-Technology stack
-Area Technology
+## 🤖 Machine Learning Components
 
-Main research language Python
+The research repository includes machine-learning components for supporting adaptive retrieval and knowledge lifecycle decisions.
 
-Website extraction Firecrawl
+| Component | Training Script | Model Artifact |
+|---|---|---|
+| Retrieval Gating | `train_retrieval_model.py` | `aklm_retrieval_model.joblib` |
+| Stale Content Detection | `train_aklm_model.py` | `aklm_stale_detection_model.joblib` |
+| Chunk Replacement Decision | `train_aklm_model.py` | `aklm_chunk_replacement_model.joblib` |
 
-Text splitting LangChain Text Splitters
+These models are used within the research workflow to support decisions about retrieval and knowledge updates.
 
-Research embeddings Sentence Transformers
-(BAAI/bge-small-en-v1.5)
+## 📊 Research Dataset and Benchmark
 
-Vector database Qdrant
+The project documentation describes a benchmark dataset containing simulated website content, versioned documents, question-answer pairs and lifecycle-change scenarios.
 
-Numerical operations NumPy
+### Dataset Statistics
 
-Machine learning scikit-learn / joblib-based model
-artifacts
+| Dataset Component | Quantity |
+|---|---:|
+| Gold Question-Answer Pairs | 5,200 |
+| Stale Change Cases | 2,000 |
+| Conflict Cases | 200 |
+| Transformed Chunks | 36,000 |
+| Simulated Websites | 200 |
+| Lifecycle Audit Checks | 62 |
 
-Generative AI Google Gemini API
+### Benchmark Validation
 
-Local API framework FastAPI
+The documented benchmark audit reports:
 
-ASGI server Uvicorn
+**62/62 checks passed.**
 
-Data validation Pydantic
+The benchmark is designed to evaluate retrieval quality, stale-content identification, content versioning and selective replacement behaviour.
 
-HTTP client HTTPX
+These figures describe the documented research dataset and audit results, not universal production performance.
 
-Deployed assistant Node.js serverless function on
-Vercel
+## 🔍 Retrieval-Augmented Generation (RAG)
 
-Frontend React + Vite
+The framework incorporates semantic retrieval and generative AI to provide context-aware answers.
 
-Version control Git and GitHub
-The deployed assistant and the research pipeline use different
-embedding/retrieval implementations. Do not assume the local BGE/Qdrant
-research index is identical to the Gemini-embedding snapshot consumed by
-the live serverless function.
+### Retrieval Workflow
 
-Repository structure
-The repository contains the following documented top-level files and
-folders. Some generated data and local runtime folders may be created
-when the pipeline is executed.
+1. Receive a user question.
+2. Generate its embedding.
+3. Search the Qdrant vector database.
+4. Retrieve relevant knowledge chunks.
+5. Construct a contextual prompt.
+6. Generate an answer using the retrieved information.
+7. Return the answer with source information.
 
+### Retrieval Evaluation Metrics
+
+The project includes evaluation using:
+
+- **Recall:** Measures whether relevant documents are retrieved.
+- **MRR (Mean Reciprocal Rank):** Evaluates the ranking position of the first relevant result.
+- **Top-K Retrieval:** Measures retrieval performance across selected result counts.
+- **Lifecycle Audit:** Checks the consistency of knowledge updates and benchmark metadata.
+
+## 🛠️ Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Website Crawling | Firecrawl |
+| Text Processing | LangChain |
+| Embedding Model | BAAI/bge-small-en-v1.5 |
+| Vector Database | Qdrant |
+| Machine Learning | Scikit-learn |
+| Model Persistence | Joblib |
+| Numerical Computing | NumPy |
+| Generative AI | Google Gemini API |
+| Backend API | FastAPI |
+| ASGI Server | Uvicorn |
+| Data Validation | Pydantic |
+| HTTP Client | HTTPX |
+| Frontend Demonstration | React, Vite |
+| Deployment | Vercel |
+| Version Control | Git, GitHub |
+
+## 📂 Repository Structure
+
+```text
 aklm-prototype-/
 │
 ├── Dataset/
 │   └── AKLM_FINAL_v3_FINAL/
-│       └── Benchmark dataset and lifecycle data
 │
 ├── INFO_LOG/
-│   └── Experiment notes and execution logs
 │
 ├── bot_template/
-│   └── Bot-related template assets
 │
 ├── docs/
-│   └── Design and decision documentation
 │
 ├── models/
-│   └── Trained model artifacts (.joblib)
 │
 ├── .env.example
 ├── .gitignore
 ├── README.md
+│
 ├── PROJECT_SUMMARY.md
 ├── REPO_GUIDE.md
 ├── CHECKPOINT_finix.md
@@ -406,215 +328,282 @@ aklm-prototype-/
 ├── chunks.json
 ├── requirements.txt
 └── requirements-ci.txt
-Important scripts
-File Responsibility
+```
 
-testFirecrawl.py Checks Firecrawl connectivity.
+## 📁 Important Files and Scripts
 
-testCrawler.py Tests crawling of a source page.
+| File | Description |
+|---|---|
+| `aklm_lib.py` | Shared AKLM functionality. |
+| `testFirecrawl.py` | Tests Firecrawl connectivity. |
+| `testCrawler.py` | Tests website crawling. |
+| `testAllPages.py` | Tests extraction across multiple pages. |
+| `chunk_data.py` | Splits extracted content into chunks. |
+| `create_embeddings.py` | Generates text embeddings. |
+| `store_embeddings.py` | Stores embeddings in Qdrant. |
+| `build_index.py` | Builds or refreshes the vector index. |
+| `retrieve.py` | Performs semantic retrieval. |
+| `generate_answer.py` | Generates answers from retrieved context. |
+| `api.py` | FastAPI application. |
+| `train_retrieval_model.py` | Trains the retrieval model. |
+| `train_aklm_model.py` | Trains lifecycle-related models. |
+| `apply_replacements.py` | Applies selective vector updates. |
+| `evaluate_retrieval.py` | Evaluates retrieval performance. |
+| `inspect_dataset.py` | Inspects benchmark data. |
+| `run_pipeline.py` | Pipeline orchestration. |
 
-testAllPages.py Crawls multiple pages from the
-configured website.
+For additional implementation details, refer to `REPO_GUIDE.md`.
 
-chunk_data.py Splits extracted content into
-chunks.
+## ⚙️ Installation and Setup
 
-create_embeddings.py Generates research text embeddings.
+### Prerequisites
 
-store_embeddings.py Stores embeddings in Qdrant.
+- Python 3.10 or compatible version supported by project dependencies.
+- pip.
+- Git.
+- Google Gemini API Key.
+- Firecrawl API Key.
 
-build_index.py Orchestrates index construction or
-refresh.
+### 1. Clone the Repository
 
-retrieve.py Retrieves relevant chunks from the
-research index.
-
-generate_answer.py Generates an answer using retrieved
-context.
-
-api.py Local FastAPI application for the
-research answer workflow.
-
-train_retrieval_model.py Trains the retrieval-gating model.
-
-train_aklm_model.py Trains stale-detection and
-replacement models.
-
-apply_replacements.py Applies selective chunk updates to
-the index.
-
-evaluate_retrieval.py Evaluates retrieval performance.
-
-inspect_dataset.py Inspects benchmark data.
-
-run_pipeline.py Provides pipeline orchestration.
-
-aklm_lib.py Shared AKLM functionality.
-For exact implementation details and the full file-by-file guide, see
-REPO_GUIDE.md.
-
-Prerequisites
-Python 3.10 or a compatible version supported by the pinned
-dependencies.
-pip.
-Git.
-A Google Gemini API key.
-A Firecrawl API key for website crawling.
-Sufficient disk space for datasets, model artifacts, embeddings, and
-the local vector index.
-Some embedding and machine-learning dependencies may require additional
-installation time and disk space.
-
-Installation
-1. Clone the repository
+```bash
 git clone https://github.com/GayatriSutar2004/aklm-prototype-.git
-cd aklm-prototype-
-2. Create a virtual environment
-Windows:
+```
 
+### 2. Navigate to the Project
+
+```bash
+cd aklm-prototype-
+```
+
+### 3. Create a Virtual Environment
+
+**Windows:**
+
+```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-macOS/Linux:
+```
 
+**Linux/macOS:**
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
-3. Install dependencies
+```
+
+### 4. Install Dependencies
+
+```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-For CI-oriented installation, the repository also includes
-requirements-ci.txt.
+```
 
-Environment configuration
-Create a local .env file from the example:
+For CI-oriented dependencies:
 
-Windows:
+```bash
+pip install -r requirements-ci.txt
+```
 
+## 🔑 Environment Configuration
+
+Create a `.env` file using the provided example.
+
+**Windows:**
+
+```powershell
 Copy-Item .env.example .env
-macOS/Linux:
+```
 
+**Linux/macOS:**
+
+```bash
 cp .env.example .env
-Update the values:
+```
 
+Configure the required credentials:
+
+```env
 GEMINI_API_KEY=your_gemini_api_key
 FIRECRAWL_API_KEY=your_firecrawl_api_key
 SITE_URL=https://your-website.com/
-ADCETPORTAL_REPO=/absolute/path/to/your/adcetportal
+ADCETPORTAL_REPO=/absolute/path/to/adcetportal
+```
+
 Optional Qdrant Cloud configuration:
 
-QDRANT_URL=https://your-cluster-url
+```env
+QDRANT_URL=https://your-qdrant-cluster-url
 QDRANT_API_KEY=your_qdrant_api_key
-When the Qdrant Cloud variables are not configured, the project
-documentation describes local embedded Qdrant storage as the default.
+```
 
-Environment variable descriptions
-Variable Required for Purpose
+### Environment Variables
 
-GEMINI_API_KEY Gemini embedding and Authenticates requests
-generation operations to Google Gemini.
+| Variable | Purpose |
+|---|---|
+| `GEMINI_API_KEY` | Google Gemini API authentication. |
+| `FIRECRAWL_API_KEY` | Firecrawl website extraction. |
+| `SITE_URL` | Website selected for crawling. |
+| `ADCETPORTAL_REPO` | Optional frontend repository path for synchronization workflows. |
+| `QDRANT_URL` | Optional Qdrant Cloud endpoint. |
+| `QDRANT_API_KEY` | Optional Qdrant Cloud authentication. |
 
-FIRECRAWL_API_KEY Website crawling Authenticates Firecrawl
-extraction requests.
+**Security:** Never commit `.env` files or API credentials to GitHub.
 
-SITE_URL Crawling and ingestion Identifies the website
-to process.
+## ▶️ Running the Project
 
-ADCETPORTAL_REPO Optional live sync Points to the frontend
-workflow repository used by the
-sync pipeline.
+Run commands from the repository root.
 
-QDRANT_URL Optional cloud vector Qdrant Cloud endpoint.
-storage
+### Build or Refresh the Vector Index
 
-QDRANT_API_KEY Optional cloud vector Qdrant Cloud
-storage authentication.
-Never commit .env or real API keys. Use .env.example only as a
-template and provide your own credentials.
-
-Running the pipeline
-Run commands from the repository root with the virtual environment
-activated.
-
-Build or refresh the index
+```bash
 python build_index.py
-The repository documentation describes this command as an idempotent
-index build/refresh workflow.
+```
 
-Train the stale-detection and replacement models
-python train_aklm_model.py
-Train the retrieval-gating model
+### Train the Retrieval Model
+
+```bash
 python train_retrieval_model.py
-Apply a selective replacement plan
+```
+
+### Train AKLM Lifecycle Models
+
+```bash
+python train_aklm_model.py
+```
+
+### Apply Selective Chunk Replacement
+
+```bash
 python apply_replacements.py --website W001 --plan-limit 3
-The example applies a limited replacement plan for benchmark website
-W001. The exact options and available website identifiers should be
-checked with the script's help output and dataset configuration before
-running a different experiment.
+```
 
-Inspect the dataset
+### Inspect the Dataset
+
+```bash
 python inspect_dataset.py
-Run the complete pipeline
-The repository includes run_pipeline.py for orchestration. Check its
-available options before execution:
+```
 
+### Run the Complete Pipeline
+
+```bash
 python run_pipeline.py --help
-Some pipeline stages require API credentials and may crawl or update
-local generated artifacts.
+```
 
-Running the local API
-The repository includes a FastAPI application in api.py.
+Check the available options before executing the full workflow.
 
-Start it with Uvicorn:
+## 🚀 Running the FastAPI Application
 
+The research repository includes a FastAPI application.
+
+Start the application using Uvicorn:
+
+```bash
 uvicorn api:app --reload
-If the application object or startup configuration differs in your
-checkout, inspect api.py and use the module/application target defined
-there.
+```
 
-The local research API is separate from the deployed Vercel endpoint
-used by the live ADCET website.
+The default local development address is generally:
 
-Evaluation
+```text
+http://127.0.0.1:8000
+```
+
+API documentation, when enabled by the application:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+The exact available routes depend on the implementation in `api.py`.
+
+## 🧪 Evaluation
+
 Run the retrieval evaluation script:
 
+```bash
 python evaluate_retrieval.py
-The evaluation workflow is intended to measure retrieval behaviour
-against the repository's benchmark data. The project documentation
-references metrics such as:
+```
 
-Recall: whether relevant expected chunks appear among retrieved
-results.
-MRR (Mean Reciprocal Rank): how highly the first relevant result
-is ranked.
-Same-website filtering: whether retrieval respects the intended
-source-website boundary.
-Lifecycle audit checks: whether dataset and update-plan
-integrity checks pass.
-The repository README documents a benchmark audit result of 62
-successful checks out of 62. Re-run the evaluation in your own
-environment to reproduce results rather than treating a previous report
-as a guarantee for a new dataset or configuration.
+The evaluation workflow supports measuring retrieval behaviour against the benchmark dataset.
 
-Live ADCET demonstration
-The deployed website includes an Ask ADCET AI assistant.
+Key evaluation areas include:
 
-Open https://adcetportal.vercel.app.
-Open the Ask ADCET AI widget.
-Ask a question about information published on the portal.
-Review the answer and, where returned, its source information.
-Example question:
+- Retrieval Recall.
+- Mean Reciprocal Rank.
+- Top-K retrieval.
+- Source website filtering.
+- Stale knowledge detection.
+- Selective replacement consistency.
+- Lifecycle audit validation.
 
-How many intake seats are offered for the BBA program?
-The live API endpoint is:
+The documented benchmark audit reports 62 successful checks out of 62.
 
+For reproducible results, execute the evaluation scripts using the repository's documented environment and dataset.
+
+## 🌐 Live ADCET Demonstration
+
+The AKLM research project is connected to a practical demonstration through the ADCET Portal.
+
+**Live Website:**
+
+https://adcetportal.vercel.app
+
+The website includes an AI assistant called **Ask ADCET AI**.
+
+### Deployed AI Workflow
+
+```text
+User Question
+      |
+      v
+React Frontend
+      |
+      v
+Vercel Serverless API
+      |
+      v
+Gemini Query Embedding
+      |
+      v
+Cosine Similarity Search
+      |
+      v
+Top 5 Relevant Knowledge Chunks
+      |
+      v
+Gemini Answer Generation
+      |
+      v
+Answer with Source Metadata
+```
+
+### Important Implementation Distinction
+
+The research repository contains the Python-based crawling, embedding, Qdrant indexing, model training and evaluation workflow.
+
+The deployed ADCET chatbot is implemented separately in the frontend repository using a Node.js Vercel serverless function and a precomputed `api/vectors.json` knowledge snapshot.
+
+The live chatbot does not execute the complete Python research pipeline for every user query.
+
+## 📡 Live API Integration
+
+The deployed chatbot exposes the following endpoint:
+
+```http
 POST https://adcetportal.vercel.app/api/ask
-API integration
-Request
-POST /api/ask
-Content-Type: application/json
+```
+
+### Request
+
+```json
 {
   "question": "How many intake seats are offered for the BBA program?"
 }
-Response shape
+```
+
+### Response Example
+
+```json
 {
   "answer": "Generated answer based on retrieved website content.",
   "sources": [
@@ -625,111 +614,73 @@ Response shape
     }
   ]
 }
-The response above illustrates the API structure. Actual content and
-scores depend on the current deployed knowledge snapshot.
+```
 
-cURL example
-curl -X POST "https://adcetportal.vercel.app/api/ask" \
-  -H "Content-Type: application/json" \
-  -d '{"question":"How many intake seats are offered for the BBA program?"}'
-Reproducibility and outputs
-The repository is structured to support repeatable experiments through:
+The response is illustrative; actual output depends on the deployed knowledge snapshot.
 
-Versioned benchmark data.
-Page and chunk lifecycle metadata.
-Reusable scripts for crawling, chunking, embedding, and indexing.
-Saved model artifacts.
-Evaluation scripts and documented checkpoints.
-The repository documentation reports a local Qdrant index containing
-36,044 points in the described baseline: 36,000 benchmark chunks and 44
-ADCET production chunks. The exact point count in a newly built index
-depends on the data and pipeline state.
+## 📈 Research Contributions
 
-Useful documentation files:
+The project explores several important areas of knowledge lifecycle management:
 
-PROJECT_SUMMARY.md --- concise project and architecture summary.
-REPO_GUIDE.md --- detailed file inventory and workflow
-explanation.
-CHECKPOINT_finix.md --- documented verified baseline and restore
-information.
-docs/ --- design and decision material.
-Security and responsible use
-Keep API credentials in local environment variables or a secure
-secrets manager.
-Do not commit .env, API keys, or private credentials.
-Respect the terms of service and crawling policies of websites you
-process.
-Do not ingest private or personal information without appropriate
-authorization.
-Treat generated answers as grounded summaries of retrieved source
-material, not as a substitute for official institutional
-communication.
-Refresh the deployed knowledge snapshot when the source website
-changes.
-Review model outputs and retrieval sources when evaluating
-correctness.
-Limitations and scope
-The benchmark contains synthetic websites and generated lifecycle
-cases; benchmark results may not generalize directly to all live
-websites.
-Change detection depends on the quality of extracted text, chunking,
-metadata, and change signals.
-A grounded answer can still be incomplete if the relevant content
-was not crawled, indexed, or retrieved.
-The live ADCET bot uses a precomputed vector snapshot. It does not
-automatically crawl and re-index the website on every visitor
-request.
-The research Qdrant index and deployed Gemini-based snapshot are
-separate representations and should be refreshed through their
-intended workflows.
-External API availability, quotas, model changes, and network
-conditions can affect crawling and answer generation.
-Future improvements
-Potential areas for further development include:
+1. **Content-Aware Knowledge Management:** Tracking website content and its versions.
+2. **Stale Knowledge Detection:** Identifying information that may no longer represent the source website.
+3. **Adaptive Retrieval:** Supporting decisions about when retrieval is required.
+4. **Selective Vector Replacement:** Updating affected chunks instead of rebuilding the entire index.
+5. **Knowledge Traceability:** Maintaining source information and lifecycle metadata.
+6. **Benchmark-Based Evaluation:** Measuring retrieval and lifecycle behaviour against structured datasets.
 
-Automating scheduled website crawling and change checks.
-Adding stronger semantic comparison for distinguishing content edits
-from layout changes.
-Improving chunk lineage and version history.
-Expanding benchmark coverage to more real-world website structures.
-Adding monitoring for stale or missing source content.
-Building a dashboard for lifecycle decisions and index health.
-Adding regression tests for answer grounding and source attribution.
-Automating safe synchronization between the research pipeline and
-deployed vector snapshot.
-These are possible extensions, not claims that every item is currently
-implemented.
+## ⚠️ Limitations
 
-Related repository
-The deployed college portal and live AI assistant are maintained
-separately:
+- Benchmark results are based partly on simulated website and lifecycle scenarios.
+- Change detection depends on extracted content and available metadata.
+- Retrieval quality depends on embedding quality, chunking and source coverage.
+- Generated answers may be incomplete if relevant information is missing from the index.
+- The live ADCET assistant uses a precomputed knowledge snapshot.
+- The research Qdrant index and deployed Gemini-based vector snapshot are separate implementations.
+- External APIs may be affected by usage limits, service availability and model updates.
 
-ADCET Portal --- React/Vite frontend and Vercel
-API
+## 🔮 Future Enhancements
 
-The two repositories have complementary responsibilities:
+- Automated scheduled website crawling.
+- Advanced semantic content comparison.
+- Improved knowledge version tracking.
+- Automated stale-content monitoring.
+- Dashboard for vector index health.
+- Better lifecycle decision explainability.
+- Automated synchronization between the research pipeline and deployed chatbot.
+- Expanded real-world benchmark evaluation.
 
-Repository Responsibility
+## 📚 Project Documentation
 
-adcetportal College portal frontend, deployed
-/api/ask serverless function, and
-production vector snapshot.
+Additional documentation is available in the repository:
 
-aklm-prototype- Research pipeline, benchmark
-dataset, model training, Qdrant
-index, selective replacement, and
-evaluation.
-Contributing
-Contributions, issue reports, and suggestions are welcome.
+| Document | Purpose |
+|---|---|
+| `PROJECT_SUMMARY.md` | Overall project summary and architecture. |
+| `REPO_GUIDE.md` | Repository structure and implementation guide. |
+| `CHECKPOINT_finix.md` | Documented project checkpoint and baseline information. |
+| `docs/` | Supporting design and decision documentation. |
 
-Fork the repository.
-Create a focused feature branch.
-Make changes with reproducibility in mind.
-Run the relevant pipeline or evaluation scripts.
-Document any new environment variables or generated artifacts.
-Submit a pull request describing the change and how it was tested.
-License
-No explicit license is currently documented in this repository. Unless a
-license is added, the source code is not automatically granted an
-open-source reuse license. Contact the repository owner before
-redistributing or reusing the code.
+## 🔗 Related Repository
+
+### ADCET Portal
+
+https://github.com/GayatriSutar2004/adcetportal
+
+The frontend repository contains:
+
+- React-based college information portal.
+- Ask ADCET AI interface.
+- Vercel serverless AI API.
+- Precomputed production knowledge snapshot.
+
+## 👩‍💻 Author
+
+**Gayatri Suresh Sutar**
+
+- GitHub: [@GayatriSutar2004](https://github.com/GayatriSutar2004)
+- LinkedIn: [Gayatri Sutar](https://www.linkedin.com/in/gayatri-sutar-2004/)
+
+---
+
+⭐ If you find this research project interesting, consider giving the repository a star!
